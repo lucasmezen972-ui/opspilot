@@ -1,4 +1,3 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Camera, Keyboard, ScanLine, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -16,6 +15,13 @@ import {
 
 import { normalizeBarcode, validateBarcode } from './barcode';
 import { colors, radius, spacing } from '../../shared/styles/tokens';
+
+const useCameraPermissions =
+  Platform.OS !== 'web'
+    ? require('expo-camera').useCameraPermissions
+    : () => [null, () => Promise.resolve({ granted: false })];
+const CameraView =
+  Platform.OS !== 'web' ? require('expo-camera').CameraView : View;
 
 type BarcodeDetectorResult = { rawValue?: string };
 type BarcodeDetectorInstance = {
