@@ -92,8 +92,9 @@ for (const viewport of [
       agreement_id: agreement.id,
       accepted: true,
     });
-    await panel.scrollIntoViewIfNeeded();
-    await panel.screenshot({
+    const panelAfterAuth = page.getByTestId('sepa-panel');
+    await panelAfterAuth.scrollIntoViewIfNeeded();
+    await panelAfterAuth.screenshot({
       path: `test-results/design-sepa-${viewport.width}.jpg`,
       type: 'jpeg',
       quality: 80,
