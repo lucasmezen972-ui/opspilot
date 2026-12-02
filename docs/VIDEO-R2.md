@@ -56,7 +56,10 @@ directement du bucket au lecteur. Aucun transcodage vidéo payant n'est activé.
    ```json
    [
      {
-       "AllowedOrigins": ["https://opspilot-mu-six.vercel.app"],
+       "AllowedOrigins": [
+         "https://opspilot-web-srr.pages.dev",
+         "https://opspilot-mu-six.vercel.app"
+       ],
        "AllowedMethods": ["GET", "HEAD", "PUT"],
        "AllowedHeaders": [
          "Content-Type",

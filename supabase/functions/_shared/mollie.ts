@@ -1,3 +1,5 @@
+import { isOpsPilotOrigin } from './appOrigins.ts';
+
 export interface MollieConfig {
   api_key: string;
   status_api_key?: string;
@@ -119,7 +121,7 @@ export function buildPayment(
   supabaseUrl: string,
 ) {
   const destination = new URL(appUrl);
-  if (destination.origin !== 'https://opspilot-mu-six.vercel.app')
+  if (!isOpsPilotOrigin(destination.origin))
     throw new Error('Invalid app origin');
   return {
     amount: { currency: 'EUR', value: (attempt.amount_cents / 100).toFixed(2) },

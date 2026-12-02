@@ -1,3 +1,4 @@
+import { appCors, appJson, getOpsPilotOrigin } from '../_shared/appOrigins.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
   buildPayment,
@@ -16,20 +17,10 @@ const admin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
   { auth: { persistSession: false } },
 );
-const cors = {
-  'Access-Control-Allow-Origin': 'https://opspilot-mu-six.vercel.app',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Cache-Control': 'no-store',
-};
-const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { ...cors, 'Content-Type': 'application/json' },
-  });
 
 Deno.serve(async (req) => {
+  const cors = appCors(req);
+  const json = appJson(cors);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST')
     return json({ error: 'Méthode non autorisée' }, 405);
@@ -154,7 +145,11 @@ Deno.serve(async (req) => {
       const payment = await mollieRequest<MolliePayment>(
         cfg,
         'payments',
-        buildPayment(attempt, cfg.app_url, SUPABASE_URL),
+        buildPayment(
+          attempt,
+          getOpsPilotOrigin(req) ?? cfg.app_url,
+          SUPABASE_URL,
+        ),
         attempt.id,
       );
       if (

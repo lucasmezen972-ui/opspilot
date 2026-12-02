@@ -1,9 +1,8 @@
+import { appCors, appJson, getOpsPilotOrigin } from '../_shared/appOrigins.ts';
 import { sepaRequest } from '../_shared/mollieRecurringClient.ts';
 import {
   billingActor,
   billingAdmin as admin,
-  billingCors,
-  billingJson as json,
   SUPABASE_URL,
 } from '../_shared/billingAuth.ts';
 import { isMollieCheckoutUrl, readSmallBody } from '../_shared/mollie.ts';
@@ -26,8 +25,9 @@ const uuid = (v: unknown): v is string =>
   typeof v === 'string' &&
   /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS')
-    return new Response('ok', { headers: billingCors });
+  const cors = appCors(req);
+  const json = appJson(cors);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST')
     return json({ error: 'Méthode non autorisée' }, 405);
   try {
@@ -230,7 +230,12 @@ Deno.serve(async (req: Request) => {
     const payment = await sepaRequest<SepaPayment>(
       cfg,
       'payments',
-      buildFirstSepaPayment(a, SUPABASE_URL, firstMethod),
+      buildFirstSepaPayment(
+        a,
+        SUPABASE_URL,
+        firstMethod,
+        getOpsPilotOrigin(req) ?? undefined,
+      ),
       `first-${a.id}`,
     );
     if (

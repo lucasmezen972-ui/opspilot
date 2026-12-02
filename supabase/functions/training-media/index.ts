@@ -1,3 +1,4 @@
+import { appCors, appJson } from '../_shared/appOrigins.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.55.0';
 import { readSmallBody } from '../_shared/mollie.ts';
 import {
@@ -14,22 +15,13 @@ const admin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
   { auth: { persistSession: false } },
 );
-const cors = {
-  'Access-Control-Allow-Origin': 'https://opspilot-mu-six.vercel.app',
-  'Access-Control-Allow-Headers':
-    'authorization,x-client-info,apikey,content-type',
-  'Access-Control-Allow-Methods': 'POST,OPTIONS',
-  'Cache-Control': 'no-store',
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...cors, 'Content-Type': 'application/json' },
-  });
+
 const uuid = (x: unknown): x is string =>
   typeof x === 'string' &&
   /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 Deno.serve(async (req) => {
+  const cors = appCors(req);
+  const json = appJson(cors);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST')
     return json({ error: 'Méthode non autorisée' }, 405);

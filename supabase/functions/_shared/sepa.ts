@@ -1,3 +1,4 @@
+import { cloudflareAppOrigin, type OpsPilotOrigin } from './appOrigins.ts';
 import { euroCents, type MolliePayment } from './mollie.ts';
 
 export interface SepaAgreement {
@@ -68,6 +69,7 @@ export function buildFirstSepaPayment(
   a: SepaAgreement,
   supabaseUrl: string,
   method: SepaFirstMethod,
+  appOrigin: OpsPilotOrigin = cloudflareAppOrigin,
 ) {
   if (method !== 'paybybank' && method !== 'ideal')
     throw new Error('invalid_first_payment_method');
@@ -78,7 +80,7 @@ export function buildFirstSepaPayment(
     method,
     description: `OpsPilot — facture ${a.invoice_reference}`.slice(0, 255),
     locale: 'fr_FR',
-    redirectUrl: 'https://opspilot-mu-six.vercel.app/billing?sepa_return=1',
+    redirectUrl: new URL('/billing?sepa_return=1', appOrigin).href,
     webhookUrl: `${supabaseUrl}/functions/v1/mollie-recurring-webhook`,
     metadata: {
       purpose: 'opspilot_sepa_v1',
