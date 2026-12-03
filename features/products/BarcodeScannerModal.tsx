@@ -1,4 +1,3 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Camera, Keyboard, ScanLine, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -13,6 +12,22 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+
+let CameraViewComponent: React.ComponentType<any> | undefined;
+let useCameraPermissionsHook: (
+  ...args: any[]
+) => [any, () => Promise<any>, ...any[]];
+
+if (Platform.OS !== 'web') {
+  const mod = require('expo-camera') as typeof import('expo-camera');
+  CameraViewComponent = mod.CameraView;
+  useCameraPermissionsHook = mod.useCameraPermissions;
+} else {
+  useCameraPermissionsHook = () => [
+    { granted: false },
+    () => Promise.resolve({ granted: false }),
+  ];
+}
 
 import { normalizeBarcode, validateBarcode } from './barcode';
 import { colors, radius, spacing } from '../../shared/styles/tokens';
@@ -48,7 +63,7 @@ export function BarcodeScannerModal({
 }: BarcodeScannerModalProps) {
   const { height } = useWindowDimensions();
   const cameraHeight = Math.min(330, Math.max(200, height * 0.4));
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission] = useCameraPermissionsHook();
   const [manualCode, setManualCode] = useState('');
   const [detected, setDetected] = useState(false);
   const [webStatus, setWebStatus] = useState<
@@ -331,24 +346,45 @@ export function BarcodeScannerModal({
             ) : (
               <>
                 <View style={[styles.nativeCamera, { height: cameraHeight }]}>
-                  <CameraView
-                    style={StyleSheet.absoluteFill}
-                    facing="back"
-                    barcodeScannerSettings={{
-                      barcodeTypes: [
-                        'ean13',
-                        'ean8',
-                        'upc_a',
-                        'upc_e',
-                        'code128',
-                        'code39',
-                        'qr',
-                      ],
-                    }}
-                    onBarcodeScanned={
-                      detected ? undefined : handleNativeBarcode
-                    }
-                  />
+                  {CameraViewComponent ? (
+                    <CameraViewComponent
+                      style={StyleSheet.absoluteFill}
+                      facing="back"
+                      barcodeScannerSettings={{
+                        barcodeTypes: [
+                          'ean13',
+                          'ean8',
+                          'upc_a',
+                          'upc_e',
+                          'code128',
+                          'code39',
+                          'qr',
+                        ],
+                      }}
+                      onBarcodeScanned={
+                        detected ? undefined : handleNativeBarcode
+                      }
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Camera size={48} color="rgba(255,255,255,0.4)" />
+                      <Text
+                        style={{
+                          color: 'rgba(255,255,255,0.6)',
+                          marginTop: 12,
+                          fontSize: 14,
+                        }}
+                      >
+                        Caméra indisponible
+                      </Text>
+                    </View>
+                  )}
                   <View style={styles.scanFrame} pointerEvents="none" />
                 </View>
                 <ManualBarcodeForm
