@@ -1,4 +1,3 @@
-import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import Constants from 'expo-constants';
 import {
   X,
@@ -25,6 +24,24 @@ import { analyzeAuditImage, type AuditAnalysis } from '../lib/openai';
 import { colors, shadow } from '../shared/styles/tokens';
 import { logger } from '../utils/logger';
 
+let CameraViewComponent: React.ComponentType<any> | undefined;
+let useCameraPermissionsHook: (
+  ...args: any[]
+) => [any, () => Promise<any>, ...any[]];
+
+if (Platform.OS !== 'web') {
+  const mod = require('expo-camera') as typeof import('expo-camera');
+  CameraViewComponent = mod.CameraView;
+  useCameraPermissionsHook = mod.useCameraPermissions;
+} else {
+  useCameraPermissionsHook = () => [
+    { granted: false },
+    () => Promise.resolve({ granted: false }),
+  ];
+}
+
+type CameraType = 'back' | 'front';
+
 interface CameraModalProps {
   visible: boolean;
   onClose: () => void;
@@ -43,7 +60,7 @@ export default function CameraModal({
   auditType = 'general',
 }: CameraModalProps) {
   const [facing, setFacing] = useState<CameraType>('back');
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission] = useCameraPermissionsHook();
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<AuditAnalysis | null>(null);
@@ -72,7 +89,7 @@ export default function CameraModal({
       },
     }),
   ).current;
-  const cameraRef = useRef<CameraView>(null);
+  const cameraRef = useRef<any>(null);
   const isE2ECameraMode =
     Platform.OS === 'web' &&
     typeof localStorage !== 'undefined' &&
@@ -326,14 +343,38 @@ export default function CameraModal({
           </TouchableOpacity>
         </View>
 
-        <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
-          <View style={styles.cameraOverlay}>
-            <View style={styles.cameraGrid}>
-              <View style={styles.gridLine} />
-              <View style={[styles.gridLine, styles.gridLineVertical]} />
+        {CameraViewComponent ? (
+          <CameraViewComponent
+            style={styles.camera}
+            facing={facing}
+            ref={cameraRef}
+          >
+            <View style={styles.cameraOverlay}>
+              <View style={styles.cameraGrid}>
+                <View style={styles.gridLine} />
+                <View style={[styles.gridLine, styles.gridLineVertical]} />
+              </View>
             </View>
+          </CameraViewComponent>
+        ) : (
+          <View
+            style={[
+              styles.camera,
+              { justifyContent: 'center', alignItems: 'center' },
+            ]}
+          >
+            <Camera size={48} color="rgba(255,255,255,0.4)" />
+            <Text
+              style={{
+                color: 'rgba(255,255,255,0.6)',
+                marginTop: 12,
+                fontSize: 14,
+              }}
+            >
+              Caméra indisponible sur le web
+            </Text>
           </View>
-        </CameraView>
+        )}
 
         <View style={styles.cameraControls}>
           <View style={styles.controlsRow}>
