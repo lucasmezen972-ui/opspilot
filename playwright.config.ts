@@ -36,7 +36,7 @@ export default defineConfig({
     // e2e/server.mjs : serveur statique déterministe (équivalent GitHub
     // Pages : index de répertoire, cleanUrls, fallback SPA). `serve --single`
     // réécrivait /opspilot/admin/* vers l'index racine.
-    command: `mkdir -p .playwright-site/opspilot && cp -R dist/. .playwright-site/ && cp -R dist/. .playwright-site/opspilot/ && cp -R admin .playwright-site/opspilot/admin && node e2e/server.mjs .playwright-site ${PORT}`,
+    command: `mkdir -p .playwright-site/opspilot && cp -R dist/. .playwright-site/ && cp -R dist/. .playwright-site/opspilot/ && cp -R admin .playwright-site/admin && cp -R admin .playwright-site/opspilot/admin && node e2e/server.mjs .playwright-site ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
