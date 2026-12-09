@@ -1,4 +1,3 @@
-import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import Constants from 'expo-constants';
 import {
   X,
@@ -25,6 +24,31 @@ import { analyzeAuditImage, type AuditAnalysis } from '../lib/openai';
 import { colors, shadow } from '../shared/styles/tokens';
 import { logger } from '../utils/logger';
 
+let CameraView: React.ComponentType<any> | null = null;
+let useCameraPermissions: (() => [any, () => Promise<any>]) | null = null;
+type CameraType = 'front' | 'back';
+
+if (Platform.OS !== 'web') {
+  const cam = require('expo-camera');
+  CameraView = cam.CameraView;
+  useCameraPermissions = cam.useCameraPermissions;
+}
+
+function useWebCameraPermissions(): [any, () => Promise<any>] {
+  const [perm, setPerm] = useState<{ granted: boolean } | null>(null);
+  const request = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      stream.getTracks().forEach((t) => t.stop());
+      setPerm({ granted: true });
+    } catch {
+      setPerm({ granted: false });
+    }
+    return perm ?? { granted: false };
+  };
+  return [perm, request];
+}
+
 interface CameraModalProps {
   visible: boolean;
   onClose: () => void;
@@ -43,7 +67,10 @@ export default function CameraModal({
   auditType = 'general',
 }: CameraModalProps) {
   const [facing, setFacing] = useState<CameraType>('back');
-  const [permission, requestPermission] = useCameraPermissions();
+  const nativePerms = useCameraPermissions?.() ?? [null, async () => ({})];
+  const webPerms = useWebCameraPermissions();
+  const [permission, requestPermission] =
+    Platform.OS === 'web' ? webPerms : nativePerms;
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<AuditAnalysis | null>(null);
@@ -72,7 +99,7 @@ export default function CameraModal({
       },
     }),
   ).current;
-  const cameraRef = useRef<CameraView>(null);
+  const cameraRef = useRef<any>(null);
   const isE2ECameraMode =
     Platform.OS === 'web' &&
     typeof localStorage !== 'undefined' &&
@@ -326,14 +353,26 @@ export default function CameraModal({
           </TouchableOpacity>
         </View>
 
-        <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
-          <View style={styles.cameraOverlay}>
-            <View style={styles.cameraGrid}>
-              <View style={styles.gridLine} />
-              <View style={[styles.gridLine, styles.gridLineVertical]} />
+        {CameraView ? (
+          <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
+            <View style={styles.cameraOverlay}>
+              <View style={styles.cameraGrid}>
+                <View style={styles.gridLine} />
+                <View style={[styles.gridLine, styles.gridLineVertical]} />
+              </View>
             </View>
+          </CameraView>
+        ) : (
+          <View style={[styles.camera, styles.permissionContainer]}>
+            <Camera size={64} color="#6B7280" />
+            <Text style={styles.permissionTitle}>
+              Caméra native indisponible
+            </Text>
+            <Text style={styles.permissionText}>
+              Importez une photo depuis vos fichiers.
+            </Text>
           </View>
-        </CameraView>
+        )}
 
         <View style={styles.cameraControls}>
           <View style={styles.controlsRow}>

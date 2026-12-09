@@ -1,4 +1,3 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Camera, Keyboard, ScanLine, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -16,6 +15,15 @@ import {
 
 import { normalizeBarcode, validateBarcode } from './barcode';
 import { colors, radius, spacing } from '../../shared/styles/tokens';
+
+let CameraView: React.ComponentType<any> | null = null;
+let useCameraPermissions: (() => [any, () => Promise<any>]) | null = null;
+
+if (Platform.OS !== 'web') {
+  const cam = require('expo-camera');
+  CameraView = cam.CameraView;
+  useCameraPermissions = cam.useCameraPermissions;
+}
 
 type BarcodeDetectorResult = { rawValue?: string };
 type BarcodeDetectorInstance = {
@@ -48,7 +56,8 @@ export function BarcodeScannerModal({
 }: BarcodeScannerModalProps) {
   const { height } = useWindowDimensions();
   const cameraHeight = Math.min(330, Math.max(200, height * 0.4));
-  const [permission, requestPermission] = useCameraPermissions();
+  const nativePerms = useCameraPermissions?.() ?? [null, async () => ({})];
+  const [permission, requestPermission] = nativePerms;
   const [manualCode, setManualCode] = useState('');
   const [detected, setDetected] = useState(false);
   const [webStatus, setWebStatus] = useState<
@@ -296,6 +305,21 @@ export function BarcodeScannerModal({
                   onSubmit={() => submitBarcode(manualCode)}
                 />
               </>
+            ) : !CameraView ? (
+              <View style={styles.cameraFallback}>
+                <Camera size={52} color="#6B7280" />
+                <Text style={styles.fallbackTitle}>
+                  Caméra native indisponible
+                </Text>
+                <Text style={styles.fallbackText}>
+                  Utilisez la saisie manuelle ci-dessous.
+                </Text>
+                <ManualBarcodeForm
+                  value={manualCode}
+                  onChange={setManualCode}
+                  onSubmit={() => submitBarcode(manualCode)}
+                />
+              </View>
             ) : !permission ? (
               <View style={styles.cameraFallback}>
                 <Text style={styles.fallbackText}>
