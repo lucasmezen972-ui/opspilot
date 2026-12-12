@@ -86,26 +86,27 @@ for (const viewport of [
     const popup = context.waitForEvent('page');
     await authorize.click();
     await (await popup).close();
-    await expect(panel).toContainText('Premier règlement attendu');
+    const panelAfterPopup = page.getByTestId('sepa-panel');
+    await expect(panelAfterPopup).toContainText('Premier règlement attendu');
     expect(calls[0]).toEqual({
       action: 'authorize',
       agreement_id: agreement.id,
       accepted: true,
     });
-    await panel.scrollIntoViewIfNeeded();
-    await panel.screenshot({
+    await panelAfterPopup.scrollIntoViewIfNeeded();
+    await panelAfterPopup.screenshot({
       path: `test-results/design-sepa-${viewport.width}.jpg`,
       type: 'jpeg',
       quality: 80,
     });
     page.once('dialog', (dialog) => dialog.accept());
-    await panel
+    await panelAfterPopup
       .getByRole('button', {
         name: 'Arrêter les prochaines échéances',
         exact: true,
       })
       .click();
-    await expect(panel).toContainText('Prélèvements arrêtés');
+    await expect(panelAfterPopup).toContainText('Prélèvements arrêtés');
     expect(calls.at(-1)?.action).toBe('cancel');
     expect(
       await page.evaluate(
