@@ -116,7 +116,7 @@ function BillingScreenContent() {
     );
   };
 
-  if (loading) {
+  if (loading && !subscription) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
