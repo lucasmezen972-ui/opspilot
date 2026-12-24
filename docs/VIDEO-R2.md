@@ -56,9 +56,7 @@ directement du bucket au lecteur. Aucun transcodage vidéo payant n'est activé.
    ```json
    [
      {
-       "AllowedOrigins": [
-         "https://opspilot-web-srr.pages.dev"
-       ],
+       "AllowedOrigins": ["https://opspilot-web-srr.pages.dev"],
        "AllowedMethods": ["GET", "HEAD", "PUT"],
        "AllowedHeaders": [
          "Content-Type",
