@@ -8,8 +8,8 @@ décrit le produit ; ce document décrit l'architecture et les conventions.
 ## Stack
 
 - **Expo / React Native + TypeScript** — une seule base de code, déployée en
-  web statique sur Vercel (`expo export --platform web`) :
-  https://opspilot-mu-six.vercel.app/. GitHub Pages est une surface historique.
+  web statique sur Cloudflare Pages (`expo export --platform web`) :
+  https://opspilot-web-srr.pages.dev/. GitHub Pages est une surface historique.
 - **Expo Router** — routing par fichiers dans `app/`.
 - **Supabase** — auth, Postgres (RLS multi-tenant par `organization_id`),
   Edge Functions (administration, formation privée, IA, paiements Mollie). Projet de production : **OPS PILOT V2**
@@ -89,8 +89,8 @@ Pièges historiques (ne pas réintroduire) :
   ni rétablir leurs événements `push`/`pull_request` pendant cette contrainte.
 - Exécuter `npm run quality`, la compilation et les parcours pertinents dans
   l’environnement de travail. Consigner les résultats et les limites dans le dépôt.
-- Branche de travail → PR → vérifications locales réussies et build Vercel
-  réussi → fusion. L’intégration Git Vercel publie `main` ; vérifier le commit
+- Branche de travail → PR → vérifications locales réussies et build Cloudflare Pages
+  réussi → fusion. L’intégration Git Cloudflare Pages publie `main` ; vérifier le commit
   réellement servi sur le domaine public et les parcours concernés.
 - Les migrations et fonctions Supabase ne se déploient pas automatiquement
   avec le web. Les appliquer séparément sur le projet confirmé, conserver leur
@@ -120,6 +120,6 @@ rate limit par utilisateur.
 
 ## Conventions
 
-- Branche de travail → PR vers `main` ; les contrôles locaux et le build Vercel doivent réussir avant fusion.
+- Branche de travail → PR vers `main` ; les contrôles locaux et le build Cloudflare Pages doivent réussir avant fusion.
 - Prettier appliqué partout (`format:check` bloque la CI).
 - Textes UI en français ; messages d'erreur passés par `utils/error.ts`.

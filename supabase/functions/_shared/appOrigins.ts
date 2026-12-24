@@ -1,14 +1,11 @@
 export const cloudflareAppOrigin = 'https://opspilot-web-srr.pages.dev';
-const vercelAppOrigin = 'https://opspilot-mu-six.vercel.app';
 
-export type OpsPilotOrigin =
-  | typeof cloudflareAppOrigin
-  | typeof vercelAppOrigin;
+export type OpsPilotOrigin = typeof cloudflareAppOrigin;
 
 export function isOpsPilotOrigin(
   origin: string | null,
 ): origin is OpsPilotOrigin {
-  return origin === cloudflareAppOrigin || origin === vercelAppOrigin;
+  return origin === cloudflareAppOrigin;
 }
 
 export function getOpsPilotOrigin(req: Request): OpsPilotOrigin | null {

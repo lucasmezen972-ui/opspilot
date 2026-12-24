@@ -2,7 +2,7 @@
 
 OpsPilot est une application mobile professionnelle (inspirée de Yoobic) pour piloter les opérations magasin : audits, tâches, formation, communication interne et suivi de performance.
 
-Version web de référence : https://opspilot-mu-six.vercel.app/.
+Version web de référence : https://opspilot-web-srr.pages.dev/.
 Lire [l’état vérifié](docs/ETAT-PROJET.md) et [la facturation](docs/QONTO.md)
 avant toute reprise. Les factures sont gérées dans Qonto ; les paiements Mollie
 et le cycle SEPA sont soumis à leurs contrôles d’activation. Le SEPA et le

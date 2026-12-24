@@ -103,7 +103,7 @@ describe('payment integrity', () => {
   it('does not treat a return URL as a paid state or create a debit mandate', () => {
     const payload = buildPayment(
       attempt,
-      'https://opspilot-mu-six.vercel.app/',
+      'https://opspilot-web-srr.pages.dev/',
       'https://fixture.supabase.co',
     );
     expect(payload).toMatchObject({
@@ -159,7 +159,7 @@ describe('Mollie transport', () => {
   const config = {
     api_key: 'unit-credential',
     profile_id: 'pfl_fixture',
-    app_url: 'https://opspilot-mu-six.vercel.app',
+    app_url: 'https://opspilot-web-srr.pages.dev',
     mode: 'live' as const,
     enabled: true,
   };

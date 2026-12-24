@@ -36,7 +36,7 @@ Les objets ajoutés hors OpsPilot ne sont pas comptés par cette réserve.
 
 Ne pas activer R2 sur la promesse d'une gratuité illimitée. Vérifier le compte,
 les conditions, les autres usages et les alertes de facturation avant activation.
-Le téléchargement ne transite pas par Supabase ou Vercel : les octets vont
+Le téléchargement ne transite pas par Supabase ou Cloudflare Pages : les octets vont
 directement du bucket au lecteur. Aucun transcodage vidéo payant n'est activé.
 
 ## Configuration serveur à réaliser
@@ -57,8 +57,7 @@ directement du bucket au lecteur. Aucun transcodage vidéo payant n'est activé.
    [
      {
        "AllowedOrigins": [
-         "https://opspilot-web-srr.pages.dev",
-         "https://opspilot-mu-six.vercel.app"
+         "https://opspilot-web-srr.pages.dev"
        ],
        "AllowedMethods": ["GET", "HEAD", "PUT"],
        "AllowedHeaders": [
