@@ -105,6 +105,7 @@ export function QontoAdminPanel() {
         return;
       }
       setSelected(null);
+      setRevision((n) => n + 1);
       await refresh();
     } catch {
       Alert.alert(
@@ -267,6 +268,7 @@ export function QontoAdminPanel() {
                 paidUntil={paidUntil}
                 onSaved={async () => {
                   setSelected(null);
+                  setRevision((n) => n + 1);
                   await refresh();
                 }}
               />
@@ -305,7 +307,13 @@ export function QontoAdminPanel() {
             </View>
           )}
       </View>
-      <SepaAgreementsPanel administrator refreshKey={revision} />
+      <SepaAgreementsPanel
+        administrator
+        refreshKey={revision}
+        onChanged={async () => {
+          await refresh();
+        }}
+      />
     </View>
   );
 }
