@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { ExternalLink } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -52,6 +52,10 @@ function BillingScreenContent() {
   const isLocalDemo = isDemoMode && !session;
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const submitting = useRef(false);
+  const hasLoaded = useRef(false);
+  useEffect(() => {
+    if (!loading) hasLoaded.current = true;
+  }, [loading]);
 
   const currentPlan = subscription?.plan ?? 'trial';
   const status = subscription?.status ?? 'trialing';
@@ -116,7 +120,7 @@ function BillingScreenContent() {
     );
   };
 
-  if (loading) {
+  if (loading && !hasLoaded.current) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
