@@ -4,7 +4,7 @@ export default function Screen() {
   return (
     <LegalPage
       title="Annexe de sous-traitance des données"
-      updatedAt="2 novembre 2026"
+      updatedAt="29 décembre 2026"
       sections={[
         {
           title: '1. Parties et objet',
@@ -29,7 +29,7 @@ export default function Screen() {
         {
           title: '5. Prestataires ultérieurs',
           content:
-            'Supabase : authentification, base et stockage des preuves, région de production Paris. Vercel : diffusion de l’application web. Resend : emails transactionnels, domaine d’envoi actuellement configuré en région américaine ; les messages doivent se limiter aux informations nécessaires. Les fonctions d’assistance IA sollicitent les prestataires indiqués dans la confidentialité lorsqu’elles sont activées. Le bon de commande précise les prestataires optionnels autorisés et les garanties de transfert applicables. Toute modification envisagée est annoncée au client pour lui permettre de formuler une objection motivée.',
+            'Supabase : authentification, base et stockage des preuves, région de production Paris. Cloudflare Pages : hébergement et diffusion de l’application web. Resend : emails transactionnels, domaine d’envoi actuellement configuré en région américaine ; les messages doivent se limiter aux informations nécessaires. Les fonctions d’assistance IA sollicitent les prestataires indiqués dans la confidentialité lorsqu’elles sont activées. Le bon de commande précise les prestataires optionnels autorisés et les garanties de transfert applicables. Toute modification envisagée est annoncée au client pour lui permettre de formuler une objection motivée.',
         },
         {
           title: '6. Assistance et contrôle',

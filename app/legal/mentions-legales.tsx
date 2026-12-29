@@ -4,7 +4,7 @@ export default function Screen() {
   return (
     <LegalPage
       title="Mentions légales"
-      updatedAt="2 novembre 2026"
+      updatedAt="29 décembre 2026"
       sections={[
         {
           title: '1. Éditeur',
@@ -18,7 +18,7 @@ export default function Screen() {
         {
           title: '3. Hébergement',
           content:
-            'Application web : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Authentification, base et preuves privées : Supabase, projet hébergé en région eu-west-3 (Paris). La publication historique sur GitHub Pages est remplacée par cette version.',
+            'Application web : Cloudflare Pages, service de Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis. Contact hébergeur : support@cloudflare.com. Authentification, base et preuves privées : Supabase, projet hébergé en région eu-west-3 (Paris).',
         },
         {
           title: '4. Propriété intellectuelle',
