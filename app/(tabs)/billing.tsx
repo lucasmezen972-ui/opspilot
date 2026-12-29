@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { ExternalLink } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -51,7 +51,14 @@ function BillingScreenContent() {
   } = useQontoBilling();
   const isLocalDemo = isDemoMode && !session;
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
+  const [sepaRefreshKey, setSepaRefreshKey] = useState(0);
   const submitting = useRef(false);
+  const hasLoaded = useRef(false);
+  if (!loading && !hasLoaded.current) hasLoaded.current = true;
+  const handleSepaChanged = useCallback(async () => {
+    await Promise.all([refreshRequests(), refreshSubscription()]);
+    setSepaRefreshKey((k) => k + 1);
+  }, [refreshRequests, refreshSubscription]);
 
   const currentPlan = subscription?.plan ?? 'trial';
   const status = subscription?.status ?? 'trialing';
@@ -116,7 +123,7 @@ function BillingScreenContent() {
     );
   };
 
-  if (loading) {
+  if (loading && !hasLoaded.current) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -225,9 +232,8 @@ function BillingScreenContent() {
           <View style={{ marginVertical: 20 }}>
             <SepaAgreementsPanel
               isLocalDemo={isLocalDemo}
-              onChanged={async () => {
-                await Promise.all([refreshRequests(), refreshSubscription()]);
-              }}
+              refreshKey={sepaRefreshKey}
+              onChanged={handleSepaChanged}
             />
           </View>
         )}
